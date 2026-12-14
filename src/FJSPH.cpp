@@ -144,7 +144,7 @@ int main(int argc, char* argv[])
     cout << "Boundary: " << svar.bound_points << "  Sim: " << svar.fluid_points << endl << endl;
 
     ///********* Tree algorithm stuff ************/
-    Sim_Tree SPH_TREE(SIMDIM, pnp1, 20);
+    Sim_Tree SPH_TREE(SIMDIM, pnp1, 20, 0);
     outlist = update_neighbours(svar.fluid, SPH_TREE, pnp1);
 
     Vec_Tree CELL_TREE(SIMDIM, cells.cCentre, 10);
@@ -271,10 +271,10 @@ int main(int argc, char* argv[])
             if (stepits % 50 == 0)
 #ifdef ALE
                 printf("\nTime      | Timestep | CFL  | RMS error | its | dRho (%%) | Max-F     | "
-                       "Max-Af    | Max Shift | Step time (ms)| \n");
+                       "Max-Af    | Max Shift | Step time (ms)| Mem (GiB) |\n");
 #else
                 printf("\nTime      | Timestep | CFL  | RMS error | its | dRho (%%) | Max-F     | "
-                       "Max-Af    | Step time (ms)| \n");
+                       "Max-Af    | Step time (ms)| Mem (GiB) |\n");
 #endif
 
             error = integrator.integrate(
