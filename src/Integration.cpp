@@ -1,6 +1,10 @@
 /******     FJSPH (Fuel Jettison Smoothed Particles Hydrodynamics) Code ***********/
 /******          Created by Jamie MacLeod, University of Bristol        ***********/
 
+#include <chrono>
+#include <set>
+#include <sys/resource.h>
+
 #include "Integration.h"
 
 #include "Containment.h"
@@ -13,10 +17,38 @@
 #include "Runge_Kutta.h"
 #include "Shifting.h"
 #include "shapes/inlet.h"
-#include <chrono>
-#include <set>
 
 using namespace std::chrono;
+
+double get_used_memory()
+{
+    struct rusage usage
+    {
+    };
+
+    getrusage(RUSAGE_SELF, &usage);
+
+    std::ifstream status("/proc/self/status");
+
+    std::string line;
+
+    double currentGB = 0.0;
+
+    while (std::getline(status, line))
+    {
+        if (line.rfind("VmRSS:", 0) == 0)
+        {
+            unsigned long rssKB = 0;
+
+            sscanf(line.c_str(), "VmRSS: %lu", &rssKB);
+
+            currentGB = rssKB / (1024.0 * 1024.0);
+
+            break;
+        }
+    }
+    return currentGB;
+}
 
 /* Integration loop to perform the first timestep and find forces only.
 
@@ -251,17 +283,18 @@ real Integrator::integrate(
     real cfl = integ_sett.delta_t / safe_dt;
     high_resolution_clock::time_point t2 = high_resolution_clock::now();
     auto duration = duration_cast<milliseconds>(t2 - t1).count();
+    double memory = get_used_memory();
 #ifdef ALE
     printf(
-        "%9.3e | %7.2e | %4.2f | %8.4f | %7.3f | %9.3e | %9.3e | %9.3e | %14ld|\n",
+        "%9.3e | %7.2e | %4.2f | %8.4f | %7.3f | %9.3e | %9.3e | %9.3e | %14ld| %9.3e |\n",
         integ_sett.current_time, integ_sett.delta_t, cfl, step_error, maxRho_pc, maxf, maxAf, maxShift,
-        duration
+        duration, memory
     );
 #else
     printf(
-        "%9.3e | %7.2e | %4.2f | %9.4f | %3u | %8.3f | %9.3e | %9.3e | %14ld|\n",
+        "%9.3e | %7.2e | %4.2f | %9.4f | %3u | %8.3f | %9.3e | %9.3e | %14ld| %9.3e |\n",
         integ_sett.current_time, integ_sett.delta_t, cfl, step_error, iteration, maxRho_pc, maxf, maxAf,
-        duration
+        duration, memory
     );
 #endif
 

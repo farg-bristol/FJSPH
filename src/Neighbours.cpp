@@ -40,7 +40,7 @@ radius_search(Sim_Tree const& tree, StateVecD const& test_point, real const& sea
     matches.reserve(47);
 #endif
 
-    tree.index->radiusSearch(&test_point[0], search_radius, matches, flann_params);
+    (void)tree.index->radiusSearch(&test_point[0], search_radius, matches, flann_params);
 
     return matches;
 }
@@ -56,7 +56,7 @@ radius_search(Vec_Tree const& tree, StateVecD const& test_point, real const& sea
     matches.reserve(47);
 #endif
 
-    tree.index->radiusSearch(&test_point[0], search_radius, matches, flann_params);
+    (void)tree.index->radiusSearch(&test_point[0], search_radius, matches, flann_params);
 
     return matches;
 }
