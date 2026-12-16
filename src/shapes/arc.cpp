@@ -444,7 +444,7 @@ void ArcShape::check_input(SIM const& svar, int& fault)
         fault = 1;
     }
 
-    if (dx < 0)
+    if (particle_step < 0)
     {
         if (ni < 0)
         {
@@ -453,10 +453,10 @@ void ArcShape::check_input(SIM const& svar, int& fault)
         }
         else
         {
-            /* Use ni as a number along the diameter, so define dx off that
+            /* Use ni as a number along the diameter, so define particle_step off that
              */
             real di = (2.0 * radius) / real(ni);
-            dx = di;
+            particle_step = di;
         }
     }
 
@@ -472,9 +472,9 @@ void ArcShape::check_input(SIM const& svar, int& fault)
     else if (nk < 0)
     { /* Use a particle count over the real thickness value */
         if (particle_order == 1)
-            nk = static_cast<int>(ceil(thickness / dx / sqrt(3.0) * 2.0));
+            nk = static_cast<int>(ceil(thickness / particle_step / sqrt(3.0) * 2.0));
         else
-            nk = static_cast<int>(ceil(thickness / dx));
+            nk = static_cast<int>(ceil(thickness / particle_step));
     }
 
     // Check that start coordinate exists
@@ -487,7 +487,7 @@ void ArcShape::check_input(SIM const& svar, int& fault)
     // }
     // #endif
 
-    real dtheta = dx / radius;
+    real dtheta = particle_step / radius;
     if (arc_defined)
     {
 
@@ -515,8 +515,8 @@ void ArcShape::check_input(SIM const& svar, int& fault)
     ni = ni;
     // Need to add straights in to the count
 
-    int smax = sstraight > 0 ? ceil(sstraight / dx) : 0;
-    int emax = estraight > 0 ? ceil(estraight / dx) : 0;
+    int smax = sstraight > 0 ? ceil(sstraight / particle_step) : 0;
+    int emax = estraight > 0 ? ceil(estraight / particle_step) : 0;
 
     npts = (ni + smax + emax) * nk;
 #if SIMDIM == 3
@@ -532,15 +532,15 @@ void ArcShape::check_input(SIM const& svar, int& fault)
     else if (nj < 0)
     {
         if (particle_order == 1)
-            nj = static_cast<int>(ceil((length) / dx / sqrt(6.0) * 3.0));
+            nj = static_cast<int>(ceil((length) / particle_step / sqrt(6.0) * 3.0));
         else
-            nj = static_cast<int>(ceil(length / dx));
+            nj = static_cast<int>(ceil(length / particle_step));
         nj = nj > 1 ? nj : 1;
     }
     npts *= nj;
 #endif
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 void ArcShape::generate_points()

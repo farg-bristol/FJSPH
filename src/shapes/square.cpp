@@ -22,7 +22,7 @@ void SquareShape::check_input(SIM const& svar, int& fault)
         fault = 1;
     }
 
-    if (dx < 0)
+    if (particle_step < 0)
     {
         if (ni < 1 || nj < 1
 #if SIMDIM == 3
@@ -35,17 +35,17 @@ void SquareShape::check_input(SIM const& svar, int& fault)
         }
         else
         {
-            /* Find the correct dx */
+            /* Find the correct particle_step */
             StateVecD dist = end - start;
             real di = dist[0] / real(ni);
             real dj = dist[1] / real(nj);
 
 /* Take the smaller of the two */
 #if SIMDIM == 2
-            dx = std::min(di, dj);
+            particle_step = std::min(di, dj);
 #else
             real dk = dist[1] / real(nk);
-            dx = std::min(di, std::min(dj, dk));
+            particle_step = std::min(di, std::min(dj, dk));
 #endif
         }
     }
@@ -56,20 +56,20 @@ void SquareShape::check_input(SIM const& svar, int& fault)
     if (particle_order == 1)
     {
 #if SIMDIM == 2
-        ni = static_cast<int>(ceil((end[0] - start[0]) / dx));
-        nj = static_cast<int>(ceil((end[1] - start[1]) / dx / sqrt(3.0) * 2.0));
+        ni = static_cast<int>(ceil((end[0] - start[0]) / particle_step));
+        nj = static_cast<int>(ceil((end[1] - start[1]) / particle_step / sqrt(3.0) * 2.0));
 #else
-        ni = static_cast<int>(ceil((end[0] - start[0]) / dx));
-        nj = static_cast<int>(ceil((end[1] - start[1]) / dx / sqrt(3.0) * 2.0));
-        nk = static_cast<int>(ceil((end[2] - start[2]) / dx / sqrt(6.0) * 3.0));
+        ni = static_cast<int>(ceil((end[0] - start[0]) / particle_step));
+        nj = static_cast<int>(ceil((end[1] - start[1]) / particle_step / sqrt(3.0) * 2.0));
+        nk = static_cast<int>(ceil((end[2] - start[2]) / particle_step / sqrt(6.0) * 3.0));
 #endif
     }
     else
     {
-        ni = static_cast<int>(ceil((end[0] - start[0]) / dx));
-        nj = static_cast<int>(ceil((end[1] - start[1]) / dx));
+        ni = static_cast<int>(ceil((end[0] - start[0]) / particle_step));
+        nj = static_cast<int>(ceil((end[1] - start[1]) / particle_step));
 #if SIMDIM == 3
-        nk = static_cast<int>(ceil((end[2] - start[2]) / dx));
+        nk = static_cast<int>(ceil((end[2] - start[2]) / particle_step));
 #endif
     }
     ni = ni > 1 ? ni : 1;
@@ -81,7 +81,7 @@ void SquareShape::check_input(SIM const& svar, int& fault)
     npts = ni * nj;
 #endif
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 void SquareShape::generate_points()

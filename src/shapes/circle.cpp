@@ -26,7 +26,7 @@ void CircleShape::check_input(SIM const& svar, int& fault)
     end += StateVecD::Constant(radius);
 
     // TODO - Need to revisit as this is almost certainly not adequate for all configs.
-    if (dx < 0)
+    if (particle_step < 0)
     {
         if (ni < 0)
         {
@@ -35,9 +35,9 @@ void CircleShape::check_input(SIM const& svar, int& fault)
         }
         else
         {
-            /* Use ni as a number along the diameter, so define dx off that */
+            /* Use ni as a number along the diameter, so define particle_step off that */
             real di = (2.0 * radius) / real(ni);
-            dx = di;
+            particle_step = di;
         }
     }
 
@@ -50,20 +50,20 @@ void CircleShape::check_input(SIM const& svar, int& fault)
     if (particle_order == 1)
     {
 #if SIMDIM == 2
-        ni = static_cast<int>(ceil((end[0] - start[0]) / dx));
-        nj = static_cast<int>(ceil((end[1] - start[1]) / dx / sqrt(3.0) * 2.0));
+        ni = static_cast<int>(ceil((end[0] - start[0]) / particle_step));
+        nj = static_cast<int>(ceil((end[1] - start[1]) / particle_step / sqrt(3.0) * 2.0));
 #else
-        ni = static_cast<int>(ceil((end[0] - start[0]) / dx));
-        nj = static_cast<int>(ceil((end[1] - start[1]) / dx / sqrt(3.0) * 2.0));
-        nk = static_cast<int>(ceil((end[2] - start[2]) / dx / sqrt(6.0) * 3.0));
+        ni = static_cast<int>(ceil((end[0] - start[0]) / particle_step));
+        nj = static_cast<int>(ceil((end[1] - start[1]) / particle_step / sqrt(3.0) * 2.0));
+        nk = static_cast<int>(ceil((end[2] - start[2]) / particle_step / sqrt(6.0) * 3.0));
 #endif
     }
     else
     {
-        ni = static_cast<int>(ceil((end[0] - start[0]) / dx));
-        nj = static_cast<int>(ceil((end[1] - start[1]) / dx));
+        ni = static_cast<int>(ceil((end[0] - start[0]) / particle_step));
+        nj = static_cast<int>(ceil((end[1] - start[1]) / particle_step));
 #if SIMDIM == 3
-        nk = static_cast<int>(ceil((end[2] - start[2]) / dx));
+        nk = static_cast<int>(ceil((end[2] - start[2]) / particle_step));
 #endif
     }
     ni = ni > 1 ? ni : 1;
@@ -86,7 +86,7 @@ void CircleShape::check_input(SIM const& svar, int& fault)
     npts = ceil(real(npts) * M_PI / 6.0);
 #endif
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 #if SIMDIM == 2

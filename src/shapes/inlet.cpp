@@ -103,7 +103,7 @@ void InletShape::check_input(SIM const& svar, int& fault)
         fault = 1;
     }
 
-    if (dx < 0)
+    if (particle_step < 0)
     {
         if (ni < 0)
         {
@@ -112,9 +112,9 @@ void InletShape::check_input(SIM const& svar, int& fault)
         }
         else
         {
-            /* Use ni as a number along the diameter, so define dx off that */
+            /* Use ni as a number along the diameter, so define particle_step off that */
             real di = (2.0 * radius) / real(ni);
-            dx = di;
+            particle_step = di;
         }
     }
 
@@ -228,7 +228,7 @@ void InletShape::check_input(SIM const& svar, int& fault)
 
         insert_norm = normal;
         // Define the insertion constant using the length
-        StateVecD test = start - (length - 0.01 * dx) * insert_norm;
+        StateVecD test = start - (length - 0.01 * particle_step) * insert_norm;
         insconst = insert_norm.dot(test);
     }
     else if (has_config == StartCount)
@@ -236,12 +236,12 @@ void InletShape::check_input(SIM const& svar, int& fault)
 // Start and ni and nj counts have been defined (nk doesn't need to be defined for the inlet)
 #if SIMDIM == 3
         right = start;
-        right[1] += dx * ni;
+        right[1] += particle_step * ni;
         end = right;
-        end[2] += dx * nj;
+        end[2] += particle_step * nj;
 #else
         end = start;
-        end[1] += dx * ni;
+        end[1] += particle_step * ni;
 #endif
 
         if (rotmat != StateMatD::Identity())
@@ -277,11 +277,11 @@ void InletShape::check_input(SIM const& svar, int& fault)
 #if SIMDIM == 3
 #endif
 
-    ni = static_cast<int>(ceil(xlength / dx));
+    ni = static_cast<int>(ceil(xlength / particle_step));
 #if SIMDIM == 3
-    nj = static_cast<int>(ceil(ylength / dx));
+    nj = static_cast<int>(ceil(ylength / particle_step));
 #endif
-    nk = static_cast<int>(ceil(length / dx));
+    nk = static_cast<int>(ceil(thickness / particle_step));
 
     ni = ni > 1 ? ni : 1;
     nk = nk > 1 ? nk : 1;
@@ -324,7 +324,7 @@ void InletShape::check_input(SIM const& svar, int& fault)
         vel = vmag * insert_norm;
     }
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 #if SIMDIM == 2

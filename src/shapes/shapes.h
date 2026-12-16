@@ -104,7 +104,7 @@ class ShapeBlock
     void set_values(SIM const& svar);
 
     // void check_input_pre(SIM const& svar,  real& globalspacing, int& fault);
-    void check_input_post();
+    void check_input_post(SIM const& svar);
 
     virtual void generate_points();
 

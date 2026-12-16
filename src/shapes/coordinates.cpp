@@ -26,7 +26,7 @@ void CoordShape::check_input(SIM const& svar, int& fault)
         }
     }
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 void CoordShape::generate_points()

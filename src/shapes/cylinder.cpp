@@ -157,7 +157,7 @@ void CylinderShape::check_input(SIM const& svar, int& fault)
     }
 
     // TODO - Need to revisit as this is almost certainly not adequate for all configs.
-    if (dx < 0)
+    if (particle_step < 0)
     {
         if (ni < 0)
         {
@@ -166,9 +166,9 @@ void CylinderShape::check_input(SIM const& svar, int& fault)
         }
         else
         {
-            /* Use ni as a number along the diameter, so define dx off that */
+            /* Use ni as a number along the diameter, so define particle_step off that */
             real di = (2.0 * radius) / real(ni);
-            dx = di;
+            particle_step = di;
         }
     }
 
@@ -261,18 +261,18 @@ void CylinderShape::check_input(SIM const& svar, int& fault)
     {
         // Start and ni and nj counts have been defined
         centre = start;
-        radius = 0.5 * dx * ni;
+        radius = 0.5 * particle_step * ni;
 
         centre[1] += radius;
 #if SIMDIM == 3
         right = start;
-        right[1] += dx * ni;
+        right[1] += particle_step * ni;
         end = right;
-        end[2] += dx * nj;
+        end[2] += particle_step * nj;
         centre[2] += radius;
 #else
         end = start;
-        end[1] += dx * ni;
+        end[1] += particle_step * ni;
 #endif
 
         if (rotmat != StateMatD::Identity())
@@ -301,28 +301,28 @@ void CylinderShape::check_input(SIM const& svar, int& fault)
         if (thickness < 0)
         {
             if (particle_order == 1)
-                thickness = static_cast<double>(nk) * dx * sqrt(3.0) * 2.0;
+                thickness = static_cast<double>(nk) * particle_step * sqrt(3.0) * 2.0;
             else
-                thickness = static_cast<double>(nk) * dx;
+                thickness = static_cast<double>(nk) * particle_step;
         }
         else if (nk < 0)
         { /* Use a particle count over the real thickness value */
             if (particle_order == 1)
-                nk = static_cast<int>(ceil(thickness / (dx * sqrt(3.0) * 2.0)));
+                nk = static_cast<int>(ceil(thickness / (particle_step * sqrt(3.0) * 2.0)));
             else
-                nk = static_cast<int>(ceil(thickness / dx));
+                nk = static_cast<int>(ceil(thickness / particle_step));
 
             nk = nk > 1 ? nk : 1;
         }
 
 #if SIMDIM == 3
-        real dtheta = dx / radius;
+        real dtheta = particle_step / radius;
 
         ni = static_cast<int>(ceil((2 * M_PI) / dtheta));
         ni = ni > 1 ? ni : 1;
 #endif
 
-        nj = ceil(length / dx) + 1;
+        nj = ceil(length / particle_step) + 1;
         nj = nj > 1 ? nj : 1;
 
         npts = nj * nk;
@@ -334,10 +334,10 @@ void CylinderShape::check_input(SIM const& svar, int& fault)
     }
     else if (sub_bound_type == solid)
     {
-        ni = ceil(2.0 * radius / dx);
-        nj = ceil(length / dx);
+        ni = ceil(2.0 * radius / particle_step);
+        nj = ceil(length / particle_step);
 #if SIMDIM == 3
-        nk = ceil(2.0 * radius / dx);
+        nk = ceil(2.0 * radius / particle_step);
 #endif
         ni = ni > 1 ? ni : 1;
         nj = nj > 1 ? nj : 1;
@@ -351,7 +351,7 @@ void CylinderShape::check_input(SIM const& svar, int& fault)
 #endif
     }
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 #if SIMDIM == 2

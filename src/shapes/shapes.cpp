@@ -167,11 +167,13 @@ void ShapeBlock::set_values(SIM const& svar)
     W_dx = Kernel(particle_step, H, W_correc);
 }
 
-void ShapeBlock::check_input_post()
+void ShapeBlock::check_input_post(SIM const& svar)
 {
     npts = npts > 1 ? npts : 1;
     if (bound_type != coordDef)
         coords.reserve(npts);
+
+    set_values(svar);
 }
 
 void ShapeBlock::generate_points()
@@ -506,7 +508,7 @@ Shapes read_shapes_bmap(std::string const& filename, SIM const& svar)
         Get_Number(line, "Starting straight length", new_block->sstraight);
         Get_Number(line, "Ending straight length", new_block->estraight);
 
-        Get_Number(line, "Particle spacing", new_block->dx);
+        Get_Number(line, "Particle spacing", new_block->particle_step);
         Get_Bool(line, "Particle ordering (0=grid,1=HCP)", new_block->particle_order);
         Get_Number(line, "Wall thickness", new_block->thickness);
         Get_Number(line, "Wall radial particle count", new_block->nk);

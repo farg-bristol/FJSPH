@@ -33,7 +33,7 @@ void LineShape::check_input(SIM const& svar, int& fault)
     }
 #endif
 
-    if (dx < 0)
+    if (particle_step < 0)
     {
         if (ni < 1
 #if SIMDIM == 3
@@ -47,9 +47,9 @@ void LineShape::check_input(SIM const& svar, int& fault)
         else
         {
 #if SIMDIM == 2
-            dx = (end - start).norm() / real(ni);
+            particle_step = (end - start).norm() / real(ni);
 #else
-            dx = std::min((right - start).norm() / real(ni), (end - right).norm() / real(nj));
+            particle_step = std::min((right - start).norm() / real(ni), (end - right).norm() / real(nj));
 #endif
         }
     }
@@ -66,9 +66,9 @@ void LineShape::check_input(SIM const& svar, int& fault)
     else if (nk < 0)
     { /* Use a particle count over the real thickness value */
         if (particle_order == 1)
-            nk = static_cast<int>(ceil(thickness / dx / sqrt(3.0) * 2.0));
+            nk = static_cast<int>(ceil(thickness / particle_step / sqrt(3.0) * 2.0));
         else
-            nk = static_cast<int>(ceil(thickness / dx));
+            nk = static_cast<int>(ceil(thickness / particle_step));
     }
 
     nk = nk > 1 ? nk : 1;
@@ -82,7 +82,7 @@ void LineShape::check_input(SIM const& svar, int& fault)
         if (nj < 1)
         {
             std::cout << "WARNING: ni defined, but nj not." << std::endl;
-            nj = static_cast<size_t>(ceil((end - right).norm() / dx));
+            nj = static_cast<size_t>(ceil((end - right).norm() / particle_step));
             nj = nj > 1 ? nj : 1;
         }
         npts = ni * nj * nk;
@@ -92,15 +92,15 @@ void LineShape::check_input(SIM const& svar, int& fault)
     { /* Need to find it */
 /* Need to estimate the number of points on the line */
 #if SIMDIM == 2
-        ni = static_cast<size_t>(ceil((end - start).norm() / dx));
+        ni = static_cast<size_t>(ceil((end - start).norm() / particle_step));
         ni = ni > 1 ? ni : 1;
         npts = ni * nk;
 #else
-        ni = static_cast<size_t>(ceil((right - start).norm() / dx));
+        ni = static_cast<size_t>(ceil((right - start).norm() / particle_step));
         if (particle_order == 1)
-            nj = static_cast<int>(ceil((end - right).norm() / dx / sqrt(3.0) * 2.0));
+            nj = static_cast<int>(ceil((end - right).norm() / particle_step / sqrt(3.0) * 2.0));
         else
-            nj = static_cast<size_t>(ceil((end - right).norm() / dx));
+            nj = static_cast<size_t>(ceil((end - right).norm() / particle_step));
 
         ni = ni > 1 ? ni : 1;
         nj = nj > 1 ? nj : 1;
@@ -108,7 +108,7 @@ void LineShape::check_input(SIM const& svar, int& fault)
 #endif
     }
 
-    ShapeBlock::check_input_post();
+    ShapeBlock::check_input_post(svar);
 }
 
 void LineShape::generate_points()
