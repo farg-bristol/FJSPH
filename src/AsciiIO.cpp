@@ -14,6 +14,7 @@
 inline std::string space2underscore(std::string text)
 {
     std::replace(text.begin(), text.end(), ' ', '_');
+    std::replace(text.begin(), text.end(), '-', '_');
     return text;
 }
 /*************************************************************************/
@@ -189,7 +190,7 @@ namespace ASCII
         size_t const end = vec.size();
         for (size_t ii = 0; ii < end; ++ii)
         {
-            fprintf(fp, "%3.7e", vec[ii]);
+            fprintf(fp, "%3.7e ", vec[ii]);
             if (newl > 4)
             {
                 fprintf(fp, "\n");
@@ -207,7 +208,7 @@ namespace ASCII
         size_t const end = vec.size();
         for (size_t ii = 0; ii < end; ++ii)
         {
-            fprintf(fp, "%u", vec[ii]);
+            fprintf(fp, "%u ", vec[ii]);
             if (newl > 6)
             {
                 fprintf(fp, "\n");
@@ -225,7 +226,7 @@ namespace ASCII
         size_t const end = vec.size();
         for (size_t ii = 0; ii < end; ++ii)
         {
-            fprintf(fp, "%u", static_cast<unsigned>(vec[ii]));
+            fprintf(fp, "%u ", static_cast<unsigned>(vec[ii]));
             if (newl > 6)
             {
                 fprintf(fp, "\n");
@@ -243,7 +244,7 @@ namespace ASCII
         size_t const end = vec.size();
         for (size_t ii = 0; ii < end; ++ii)
         {
-            fprintf(fp, "%zu", vec[ii]);
+            fprintf(fp, "%zu ", vec[ii]);
             if (newl > 6)
             {
                 fprintf(fp, "\n");
@@ -261,7 +262,7 @@ namespace ASCII
         size_t const end = vec.size();
         for (size_t ii = 0; ii < end; ++ii)
         {
-            fprintf(fp, "%zu", vec[ii]);
+            fprintf(fp, "%zu ", vec[ii]);
             if (newl > 6)
             {
                 fprintf(fp, "\n");
@@ -279,7 +280,7 @@ namespace ASCII
         size_t const end = vec.size();
         for (size_t ii = 0; ii < end; ++ii)
         {
-            fprintf(fp, "%d", vec[ii]);
+            fprintf(fp, "%d ", vec[ii]);
             if (newl > 6)
             {
                 fprintf(fp, "\n");
@@ -297,7 +298,7 @@ namespace ASCII
         for (size_t ii = 0; ii < end; ++ii)
         {
             for (uint dim = 0; dim < SIMDIM; ++dim)
-                fprintf(fp, "%3.7e", vec[ii][dim]);
+                fprintf(fp, "%3.7e ", vec[ii][dim]);
             fprintf(fp, "\n");
         }
     }

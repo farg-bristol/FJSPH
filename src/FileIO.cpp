@@ -1297,6 +1297,7 @@ void ASCIIFile::write_timestep_data(SPHState const& pnp1, LIMITS& limits, real c
         rw_zone_attributes(limit);
         write_zone(pnp1, limit.fluid.rho_rest, start, end);
     }
+    fflush(tec_dat_handle);
 }
 
 void FileManager::init_writers(SIM& svar)

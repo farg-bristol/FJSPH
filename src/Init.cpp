@@ -134,8 +134,38 @@ void Check_Intersection(SIM const& svar, Shapes& boundvar, Shapes& fluvar)
         for (size_t ii = blockID; ii < fluvar.nblocks; ++ii)
         {
             if (ii == blockID)
+            {
+
+                for (size_t jj = 0; jj < fluvar.block[ii]->npts; ++jj)
+                {
+                    if (fluvar.block[ii]->intersect[jj] == 0)
+                    {
+                        std::vector<neighbour_index> matches =
+                            radius_search(tree, fluvar.block[ii]->coords[jj], searchDist);
+
+                        // std::printf(ii << "  " << blockID << "  " << matches.size() <<
+                        // std::endl;
+                        if (matches.size() > 1)
+                        {
+                            for (size_t kk = 0; kk < matches.size(); kk++)
+                            {
+                                size_t match = matches[kk].first;
+                                if (match != jj)
+                                {
+                                    printf(
+                                        "Block %zu is self intersecting with point %zu and %zu\n", ii,
+                                        jj, match
+                                    );
+                                    fluvar.block[blockID]->intersect[matches[kk].first] = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+
                 continue; /* Ignore points within its own block. Should not self
                              intersect */
+            }
 
             for (size_t jj = 0; jj < fluvar.block[ii]->npts; ++jj)
             {
@@ -393,18 +423,12 @@ void Init_Particles(SIM& svar, SPHState& pn, SPHState& pnp1, LIMITS& limits)
             }
 
             // Check if the back line or buffer ends up intersecting
-            vector<size_t> back_intersect(f_block->back.size(), 0);
-
+            vector<bool> back_intersect(f_block->back.size(), false);
             for (size_t bID = 0; bID < f_block->back.size(); bID++)
             {
-                size_t does_int = 0;
                 size_t backID = f_block->back[bID];
-
                 // If the back particle interstects, don't place any of the inlet
-                if (f_block->intersect[backID])
-                    does_int = 1;
-
-                back_intersect[bID] = does_int;
+                back_intersect[bID] = f_block->intersect[backID] == 1;
             }
 
             // Insert the back particles
@@ -423,6 +447,7 @@ void Init_Particles(SIM& svar, SPHState& pn, SPHState& pnp1, LIMITS& limits)
 
                     part_id++;
                 }
+                ii++;
             }
             // Insert the buffer particles
             for (size_t buffID = 0; buffID < nBuff; buffID++)
@@ -443,6 +468,7 @@ void Init_Particles(SIM& svar, SPHState& pn, SPHState& pnp1, LIMITS& limits)
                         part_id++;
                         bIndex++;
                     }
+                    ii++;
                 }
             }
         }
