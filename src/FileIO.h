@@ -6,6 +6,7 @@
 #include "Var.h"
 
 #include <hdf5.h>
+#include <optional>
 
 class FileReadWriter
 {
@@ -19,6 +20,10 @@ class FileReadWriter
     FileReadWriter(file_extension const& _file_ext, SIM const& svar);
 
     ~FileReadWriter();
+
+    // Prevent copying with overlapping handles.
+    FileReadWriter(const FileReadWriter&) = delete;
+    FileReadWriter& operator=(const FileReadWriter&) = delete;
 
     void open_file(
         std::string const& filename, std::string const& zone_name = "", bool const remove_old = false
@@ -166,4 +171,22 @@ class ASCIIFile : public DataFile
   private:
     void write_timestep_data(SPHState const& pnp1, LIMITS& limits, real const& time);
     size_t start_block, end_block;
+};
+
+// Structure to contain the file handlers and pass them around.
+struct FileManager
+{
+    std::optional<H5PartFile> fluid_h5;
+    std::optional<H5PartFile> bound_h5;
+
+    std::optional<SZLFile> fluid_szl;
+    std::optional<SZLFile> bound_szl;
+
+    std::optional<ASCIIFile> fluid_ascii;
+    std::optional<ASCIIFile> bound_ascii;
+
+    void init_writers(SIM& svar);
+    void close_writers();
+    void combine_szl_files();
+    void Write_Timestep(SIM& svar, LIMITS& limits, SPHState& pnp1);
 };

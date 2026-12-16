@@ -64,6 +64,7 @@ int main(int argc, char* argv[])
 
     // Initialise restart file read/writer.
     RestartFile h5writer(svar);
+    FileManager file_writers;
 
     // if(MakeOutputDir(argc,argv,svar))
     // {
@@ -163,11 +164,11 @@ int main(int argc, char* argv[])
     else
         f2 = fopen(framef.c_str(), "w");
 
-    init_writers(svar);
+    file_writers.init_writers(svar);
 
     if (!svar.io.restart)
     {
-        Write_Timestep(svar, limits, pnp1);
+        file_writers.Write_Timestep(svar, limits, pnp1);
         ///*** Perform an iteration to populate the vectors *****/
         integrator.integrate_no_update(SPH_TREE, CELL_TREE, svar, cells, limits, outlist, pn, pnp1);
     }
@@ -240,12 +241,9 @@ int main(int argc, char* argv[])
     const real b = svar.integrator.nb_gamma;
     const real c = 0.5 * (1 - 2 * svar.integrator.nb_beta);
     const real d = svar.integrator.nb_beta;
-    const real B = svar.fluid.B;
-    const real gam = svar.fluid.gam;
     fprintf(dbout, "Newmark Beta integration parameters\n");
     fprintf(dbout, "a: %f b: %f\n", a, b);
     fprintf(dbout, "c: %f d: %f\n", c, d);
-    fprintf(dbout, "B: %f gam: %f\n\n", B, gam);
 #endif
 
     for (svar.integrator.current_frame = 1; svar.integrator.current_frame < svar.integrator.max_frames;
@@ -303,7 +301,7 @@ int main(int argc, char* argv[])
             break;
         }
 
-        Write_Timestep(svar, limits, pnp1);
+        file_writers.Write_Timestep(svar, limits, pnp1);
 
         h5writer.write_restart_file(svar, pnp1, limits);
         if (svar.ipt.using_ipt)
@@ -317,12 +315,12 @@ int main(int argc, char* argv[])
     if (f2 != NULL)
         fclose(f2);
 
-    close_writers();
+    file_writers.close_writers();
 
     if (svar.io.out_encoding == binary)
     {
         /*Combine the szplt files*/
-        combine_szl_files();
+        file_writers.combine_szl_files();
     }
 
     cout << "Simulation complete!" << endl;

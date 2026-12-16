@@ -55,7 +55,7 @@ void FileReadWriter::open_file(
     /*
      * Create a new file. If file exists its contents will be overwritten.
      */
-    std::filesystem::path _filename{filename};
+    std::filesystem::path _filename = std::filesystem::absolute(filename);
     _filename.replace_extension(ext_str);
 
     if (std::filesystem::exists(_filename) && remove_old)
@@ -79,11 +79,7 @@ void FileReadWriter::open_file(
     }
     case szplt:
     {
-        if (SZLIO::open_file(_filename.string(), zone_name, var_names, tec_file_handle))
-        {
-            cout << "Failed to open " << _filename.string() << endl;
-            exit(-1);
-        }
+        SZLIO::open_file(_filename.string(), zone_name, var_names, tec_file_handle);
         break;
     }
     }
@@ -1300,5 +1296,81 @@ void ASCIIFile::write_timestep_data(SPHState const& pnp1, LIMITS& limits, real c
 
         rw_zone_attributes(limit);
         write_zone(pnp1, limit.fluid.rho_rest, start, end);
+    }
+}
+
+void FileManager::init_writers(SIM& svar)
+{
+    if (svar.io.write_h5part)
+    {
+        fluid_h5.emplace(svar, "Fluid");
+        bound_h5.emplace(svar, "Boundary");
+    }
+
+    if (svar.io.write_tecio)
+    {
+        if (svar.io.out_encoding == binary)
+        {
+            bound_szl.emplace(svar, "Boundary", 0, svar.n_bound_blocks);
+            fluid_szl.emplace(
+                svar, "Fluid", svar.n_bound_blocks, svar.n_bound_blocks + svar.n_fluid_blocks
+            );
+        }
+        else
+        {
+            bound_ascii.emplace(svar, "Boundary", 0, svar.n_bound_blocks);
+            fluid_ascii.emplace(
+                svar, "Fluid", svar.n_bound_blocks, svar.n_bound_blocks + svar.n_fluid_blocks
+            );
+        }
+    }
+}
+
+void FileManager::close_writers()
+{
+    // Call destructor. This will close any open files.
+    bound_h5.reset();
+    fluid_h5.reset();
+    bound_szl.reset();
+    fluid_szl.reset();
+    bound_ascii.reset();
+    fluid_ascii.reset();
+}
+
+void FileManager::combine_szl_files()
+{
+    if (bound_szl->file_is_open())
+        bound_szl->combine_file();
+
+    if (fluid_szl->file_is_open())
+        fluid_szl->combine_file();
+}
+
+void FileManager::Write_Timestep(SIM& svar, LIMITS& limits, SPHState& pnp1)
+{
+    if (svar.io.write_h5part)
+    {
+        bound_h5->write_timestep(
+            pnp1, limits, 0, svar.bound_points, svar.integrator.current_frame,
+            svar.integrator.current_time
+        );
+        fluid_h5->write_timestep(
+            pnp1, limits, svar.bound_points, svar.total_points, svar.integrator.current_frame,
+            svar.integrator.current_time
+        );
+    }
+
+    if (svar.io.write_tecio)
+    {
+        if (svar.io.out_encoding == binary)
+        {
+            bound_szl->write_timestep(svar, pnp1, limits, svar.integrator.current_time);
+            fluid_szl->write_timestep(svar, pnp1, limits, svar.integrator.current_time);
+        }
+        else
+        {
+            bound_ascii->write_timestep(svar, pnp1, limits, svar.integrator.current_time);
+            fluid_ascii->write_timestep(svar, pnp1, limits, svar.integrator.current_time);
+        }
     }
 }

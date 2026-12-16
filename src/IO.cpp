@@ -17,13 +17,6 @@
 
 using std::filesystem::directory_iterator;
 
-H5PartFile fluid_h5;
-H5PartFile bound_h5;
-SZLFile fluid_szl;
-SZLFile bound_szl;
-ASCIIFile fluid_ascii;
-ASCIIFile bound_ascii;
-
 /*************************************************************************/
 /**************************** ASCII INPUTS *******************************/
 /*************************************************************************/
@@ -647,80 +640,6 @@ void GetInput(int argc, char** argv, SIM& svar)
 #endif
 
 } /*End of GetInput()*/
-
-void init_writers(SIM& svar)
-{
-    if (svar.io.write_h5part)
-    {
-        fluid_h5 = H5PartFile(svar, "Fluid");
-        bound_h5 = H5PartFile(svar, "Boundary");
-    }
-
-    if (svar.io.write_tecio)
-    {
-        if (svar.io.out_encoding == binary)
-        {
-            bound_szl = SZLFile(svar, "Boundary", 0, svar.n_bound_blocks);
-            fluid_szl =
-                SZLFile(svar, "Fluid", svar.n_bound_blocks, svar.n_bound_blocks + svar.n_fluid_blocks);
-        }
-        else
-        {
-            bound_ascii = ASCIIFile(svar, "Boundary", 0, svar.n_bound_blocks);
-            fluid_ascii =
-                ASCIIFile(svar, "Fluid", svar.n_bound_blocks, svar.n_bound_blocks + svar.n_fluid_blocks);
-        }
-    }
-}
-
-void close_writers()
-{
-    // Close everything regardless of wether initialised.
-    bound_h5.close_file();
-    fluid_h5.close_file();
-    bound_szl.close_file();
-    fluid_szl.close_file();
-    bound_ascii.close_file();
-    fluid_ascii.close_file();
-}
-
-void combine_szl_files()
-{
-    if (bound_szl.file_is_open())
-        bound_szl.combine_file();
-
-    if (fluid_szl.file_is_open())
-        fluid_szl.combine_file();
-}
-
-void Write_Timestep(SIM& svar, LIMITS& limits, SPHState& pnp1)
-{
-    if (svar.io.write_tecio)
-    {
-        if (svar.io.out_encoding == binary)
-        {
-            bound_szl.write_timestep(svar, pnp1, limits, svar.integrator.current_time);
-            fluid_szl.write_timestep(svar, pnp1, limits, svar.integrator.current_time);
-        }
-        else
-        {
-            bound_ascii.write_timestep(svar, pnp1, limits, svar.integrator.current_time);
-            fluid_ascii.write_timestep(svar, pnp1, limits, svar.integrator.current_time);
-        }
-    }
-
-    if (svar.io.write_h5part)
-    {
-        bound_h5.write_timestep(
-            pnp1, limits, 0, svar.bound_points, svar.integrator.current_frame,
-            svar.integrator.current_time
-        );
-        fluid_h5.write_timestep(
-            pnp1, limits, svar.bound_points, svar.total_points, svar.integrator.current_frame,
-            svar.integrator.current_time
-        );
-    }
-}
 
 void Remove_Old_Files(SIM const& svar)
 {

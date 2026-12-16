@@ -34,12 +34,18 @@ namespace SZLIO
         );
 
 #ifdef DEBUG
-        if (tecFileSetDiagnosticsLevel(fileHandle, 1))
+        if (tecFileSetDiagnosticsLevel(file_handle, 1))
         {
-            cerr << "Failed to set debug option for output file: " << file << endl;
+            fprintf(stderr, "Failed to set debug option for output file: %s\n", file_name.c_str());
             exit(-1);
         }
 #endif
+
+        if (result != 0)
+        {
+            fprintf(stderr, "Failed to open \"%s\"\n", file_name.c_str());
+            exit(-1);
+        }
 
         return result == 0;
     }
@@ -60,14 +66,14 @@ namespace SZLIO
                 &valueLocation[0], &passiveVarList[0], 0, 0, 0, &output_zone
             ))
         {
-            cerr << "Failed to create IJK zone." << endl;
+            fprintf(stderr, "Failed to create IJK zone.\n");
             exit(-1);
         }
 
         if (strandID != 0)
             if (tecZoneSetUnsteadyOptions(file_handle, output_zone, solution_time, strandID))
             {
-                cerr << "Failed to add unsteady options." << endl;
+                fprintf(stderr, "Failed to add unsteady options.\n");
                 exit(-1);
             }
 
@@ -89,7 +95,7 @@ namespace SZLIO
             // retry the flush
             if (tecFileWriterFlush(handle, 0, NULL))
             {
-                cerr << "Failed to flush data to szplt file, stopping." << endl;
+                fprintf(stderr, "Failed to flush data to szplt file, stopping.\n");
                 exit(-1);
             }
         }
@@ -103,8 +109,7 @@ namespace SZLIO
                     file, space2underscore(name).c_str(), space2underscore(var).c_str()
                 ))
             {
-                std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-                std::cout << "Stopping." << std::endl;
+                fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name.c_str());
                 exit(-1);
             }
         }
@@ -116,8 +121,7 @@ namespace SZLIO
         stream << var;
         if (tecDataSetAddAuxData(file, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name.c_str());
             exit(-1);
         }
     }
@@ -128,8 +132,7 @@ namespace SZLIO
         stream << var;
         if (tecDataSetAddAuxData(file, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name.c_str());
             exit(-1);
         }
     }
@@ -140,8 +143,7 @@ namespace SZLIO
         stream << var;
         if (tecDataSetAddAuxData(file, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name.c_str());
             exit(-1);
         }
     }
@@ -152,8 +154,7 @@ namespace SZLIO
         stream << std::setprecision(9) << var;
         if (tecDataSetAddAuxData(file, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name.c_str());
             exit(-1);
         }
     }
@@ -165,8 +166,7 @@ namespace SZLIO
         stream << std::setprecision(9) << var[0];
         if (tecDataSetAddAuxData(file, space2underscore(name_).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name_.c_str());
             exit(-1);
         }
 
@@ -176,8 +176,7 @@ namespace SZLIO
         stream << std::setprecision(9) << var[1];
         if (tecDataSetAddAuxData(file, space2underscore(name_).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name_.c_str());
             exit(-1);
         }
 
@@ -188,8 +187,7 @@ namespace SZLIO
         stream << std::setprecision(9) << var[2];
         if (tecDataSetAddAuxData(file, space2underscore(name_).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write file auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(stderr, "Failed to write file auxiliary data: %s\nStopping.\n", name_.c_str());
             exit(-1);
         }
 #endif
@@ -205,8 +203,9 @@ namespace SZLIO
                     file, zone, space2underscore(name).c_str(), space2underscore(var).c_str()
                 ))
             {
-                std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-                std::cout << "Stopping." << std::endl;
+                fprintf(
+                    stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name.c_str()
+                );
                 exit(-1);
             }
         }
@@ -219,8 +218,9 @@ namespace SZLIO
         stream << var;
         if (tecZoneAddAuxData(file, zone, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name.c_str()
+            );
             exit(-1);
         }
     }
@@ -232,8 +232,9 @@ namespace SZLIO
         stream << var;
         if (tecZoneAddAuxData(file, zone, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name.c_str()
+            );
             exit(-1);
         }
     }
@@ -245,8 +246,9 @@ namespace SZLIO
         stream << var;
         if (tecZoneAddAuxData(file, zone, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name.c_str()
+            );
             exit(-1);
         }
     }
@@ -258,8 +260,9 @@ namespace SZLIO
         stream << std::setprecision(9) << var;
         if (tecZoneAddAuxData(file, zone, space2underscore(name).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name.c_str()
+            );
             exit(-1);
         }
     }
@@ -273,8 +276,9 @@ namespace SZLIO
         stream << std::setprecision(9) << var[0];
         if (tecZoneAddAuxData(file, zone, space2underscore(name_).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name_.c_str()
+            );
             exit(-1);
         }
 
@@ -284,8 +288,9 @@ namespace SZLIO
         stream << var[1];
         if (tecZoneAddAuxData(file, zone, space2underscore(name_).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name_.c_str()
+            );
             exit(-1);
         }
 
@@ -296,8 +301,9 @@ namespace SZLIO
         stream << std::setprecision(9) << var[2];
         if (tecZoneAddAuxData(file, zone, space2underscore(name_).c_str(), stream.str().c_str()))
         {
-            std::cout << "Failed to write zone " << zone << " auxiliary data: " << name << std::endl;
-            std::cout << "Stopping." << std::endl;
+            fprintf(
+                stderr, "Failed to write zone %d auxiliary data: %s\nStopping.\n", zone, name_.c_str()
+            );
             exit(-1);
         }
 #endif
@@ -318,8 +324,9 @@ namespace SZLIO
 
         if (retval)
         {
-            printf(
-                "Failed to write \"%s\". zone: %d. varCount: %d\n", varName.c_str(), outputZone, varCount
+            fprintf(
+                stderr, "Failed to write \"%s\". zone: %d. varCount: %d\n", varName.c_str(), outputZone,
+                varCount
             );
             exit(-1);
         }
@@ -334,8 +341,9 @@ namespace SZLIO
         int32_t size = varVec.size();
         if (tecZoneVarWriteInt32Values(fileHandle, outputZone, varCount, 0, size, &varVec[0]))
         {
-            printf(
-                "Failed to write \"%s\". zone: %d. varCount: %d\n", varName.c_str(), outputZone, varCount
+            fprintf(
+                stderr, "Failed to write \"%s\". zone: %d. varCount: %d\n", varName.c_str(), outputZone,
+                varCount
             );
             exit(-1);
         }
@@ -350,8 +358,9 @@ namespace SZLIO
         int32_t size = varVec.size();
         if (tecZoneVarWriteUInt8Values(fileHandle, outputZone, varCount, 0, size, &varVec[0]))
         {
-            printf(
-                "Failed to write \"%s\". zone: %d. varCount: %d\n", varName.c_str(), outputZone, varCount
+            fprintf(
+                stderr, "Failed to write \"%s\". zone: %d. varCount: %d\n", varName.c_str(), outputZone,
+                varCount
             );
             exit(-1);
         }
@@ -420,20 +429,20 @@ namespace IPT
 
         void Open_File(
             string const& file, string const& title, string const& var, int32_t const& fileType,
-            void*& fileHandle
+            void*& file_handle
         )
         {
             if (tecFileWriterOpen(
-                    file.c_str(), title.c_str(), var.c_str(), fileType, 0, 1, NULL, &fileHandle
+                    file.c_str(), title.c_str(), var.c_str(), fileType, 0, 1, NULL, &file_handle
                 ))
             {
-                cout << "Failed to open " << file << endl;
+                fprintf(stderr, "Failed to open \"%s\".\n", file.c_str());
                 exit(-1);
             }
 #ifdef DEBUG
-            if (tecFileSetDiagnosticsLevel(fileHandle, 1))
+            if (tecFileSetDiagnosticsLevel(file_handle, 1))
             {
-                cerr << "Failed to set debug option for output file: " << file << endl;
+                fprintf(stderr, "Failed to set debug option for output file: \"%s\".\n", file.c_str());
                 exit(-1);
             }
 #endif
@@ -498,13 +507,13 @@ namespace IPT
                     &valueLocation[0], &passiveVarList[0], 0, 0, 0, &outputZone
                 ))
             {
-                cerr << "Failed to create IJK zone." << endl;
+                fprintf(stderr, "Failed to create IJK zone.\n");
                 exit(-1);
             }
 
             if (tecZoneSetUnsteadyOptions(svar.ipt.part_handle, outputZone, solTime, 4))
             {
-                cerr << "Failed to add unsteady options." << endl;
+                fprintf(stderr, "Failed to add unsteady options.\n");
                 exit(-1);
             }
 
@@ -569,13 +578,13 @@ namespace IPT
                     &valueLocation[0], &passiveVarList[0], 0, 0, 0, &outputZone
                 ))
             {
-                cerr << "Failed to create IJK zone." << endl;
+                fprintf(stderr, "Failed to create IJK zone.\n");
                 exit(-1);
             }
 
             if (tecZoneSetUnsteadyOptions(fileHandle, outputZone, solTime, 6))
             {
-                cerr << "Failed to add unsteady options." << endl;
+                fprintf(stderr, "Failed to add unsteady options.\n");
                 exit(-1);
             }
 
@@ -656,13 +665,13 @@ namespace IPT
                     &passiveVarList[0], 0, 0, 0, &outputZone
                 ))
             {
-                cerr << "Failed to create polyhedral/polygonal zone." << endl;
+                fprintf(stderr, "Failed to create polyhedral/polygonal zone.\n");
                 exit(-1);
             }
 
             if (tecZoneSetUnsteadyOptions(svar.ipt.cell_handle, outputZone, solTime, 7))
             {
-                cerr << "Failed to add unsteady options." << endl;
+                fprintf(stderr, "Failed to add unsteady options.\n");
                 exit(-1);
             }
 
