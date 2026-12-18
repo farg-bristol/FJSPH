@@ -444,7 +444,7 @@ namespace HDF5
     {
         herr_t retval;
         hid_t attr = H5Aopen(fin, attr_name.c_str(), H5P_DEFAULT);
-        size_t data;
+        T data;
         if ((retval = H5Aread(attr, read_type, &data)))
         {
             fprintf(stderr, "\n\tError: Failed to read attribute: \"%s\"\n", attr_name.c_str());
