@@ -629,7 +629,7 @@ uint update_buffer_region(SIM& svar, LIMITS& limits, SPHState& pnp1, size_t& end
                     /* Create a new particle */
                     if (svar.total_points < svar.max_points)
                     {
-                        StateVecD xi = pnp1[block.buffer[ii].back()].xi - block.dx * block.insert_norm;
+                        StateVecD xi = pnp1[block.buffer[ii].back()].xi + block.dx * block.insert_norm;
 
                         // Insert the new particle, using the properties of the old particle.
                         // Use insert to keep particles closer together in memory.
