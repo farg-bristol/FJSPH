@@ -83,13 +83,13 @@ void InletShape::check_input(SIM const& svar, int& fault)
 #else
     if (check_vector(start) && check_vector(end))
     {
-        has_config = 1;
+        has_config = CentreRadius;
         centre = 0.5 * (start + end);
         radius = (centre - start).norm();
     }
     else if (check_vector(centre) && radius > 0)
     {
-        has_config = 3;
+        has_config = ThreePoints;
         start = centre;
         start[1] -= radius;
         end = centre;
@@ -336,7 +336,7 @@ void InletShape::generate_points()
     std::default_random_engine re;
 
     StateVecD delta = (end - start) / static_cast<real>(ni);
-    StateVecD norm(delta[1], -delta[0]);
+    StateVecD norm = insert_norm * delta.norm();
     int jj = 0;
     for (jj = 0; jj < nk; ++jj)
     {
@@ -344,7 +344,7 @@ void InletShape::generate_points()
         {
             StateVecD newPoint;
 
-            newPoint = delta * real(ii) + norm * real(-jj);
+            newPoint = delta * real(ii) + norm * real(jj);
 
             newPoint += StateVecD::Constant(unif(re));
             newPoint += start;
@@ -358,7 +358,7 @@ void InletShape::generate_points()
     for (int ii = 0; ii < ni; ++ii)
     {
         StateVecD newPoint;
-        newPoint = delta * real(ii) + norm * real(-jj);
+        newPoint = delta * real(ii) + norm * real(jj);
 
         newPoint += StateVecD::Constant(unif(re));
         newPoint += start;
@@ -377,7 +377,7 @@ void InletShape::generate_points()
         {
             StateVecD newPoint;
 
-            newPoint = delta * real(ii) + norm * real(-jj);
+            newPoint = delta * real(ii) + norm * real(jj);
 
             newPoint += StateVecD::Constant(unif(re));
             newPoint += start;
