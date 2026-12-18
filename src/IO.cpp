@@ -826,8 +826,9 @@ void Check_Output_Variables(SIM& svar)
 
     svar.io.var_names.clear();
     svar.io.var_types.clear();
-    for (auto const& [key, var] : outvars)
+    for (std::string const& key : outvars.insert_order)
     {
+        OutputVariable const& var = outvars.at(key);
         if (var.write)
         {
             if (var.is_vector)

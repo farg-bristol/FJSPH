@@ -57,7 +57,28 @@ struct OutputVariable
     bool write, is_vector;
 };
 
-typedef std::map<string, OutputVariable> OutputMap;
+typedef std::map<string, OutputVariable> OutMap;
+struct OutputMap
+{
+    std::vector<std::string> insert_order;
+    OutMap output_map;
+
+    inline std::pair<OutMap::iterator, bool> insert(std::pair<const std::string, OutputVariable>&& __x)
+    {
+        auto result = output_map.insert(std::move(__x));
+
+        if (result.second)
+            insert_order.emplace_back(result.first->first);
+
+        return result;
+    }
+
+    inline OutputVariable& at(const std::string& __k) { return output_map.at(__k); }
+
+    inline OutMap::iterator find(const std::string& __x) { return output_map.find(__x); }
+
+    inline OutMap::iterator end() noexcept { return output_map.end(); }
+};
 
 /* Settings for the integration */
 struct INTEG_SETT

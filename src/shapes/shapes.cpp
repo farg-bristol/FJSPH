@@ -454,6 +454,15 @@ Shapes read_shapes_bmap(std::string const& filename, SIM const& svar)
     input_file.clear();
     input_file.seekg(0);
 
+    if (nblocks == 0)
+    {
+        printf("No blocks detected in file \"%s\".\n", filename.c_str());
+        input_file.close();
+        Shapes var;
+        var.nblocks = nblocks;
+        return var;
+    }
+
     size_t block = 0;
     while (getline(input_file, line))
     {

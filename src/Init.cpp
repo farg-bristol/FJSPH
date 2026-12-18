@@ -405,9 +405,11 @@ void Init_Particles(SIM& svar, SPHState& pn, SPHState& pnp1, LIMITS& limits)
 
         if (f_block->bound_type == inletZone)
         {
+            // Need to do some extra checking for the buffer zone.
             size_t ii = 0;
             size_t nBuff = f_block->particle_order == 1 ? 5 : 4;
 
+            // Normal case of PIPE particles, nothing special needed.
             while (f_block->bc[ii] == PIPE)
             {
                 if (!f_block->intersect[ii])
