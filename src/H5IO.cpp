@@ -73,7 +73,7 @@ namespace HDF5
     {
         if (H5Fclose(handle))
         {
-            fprintf(stderr, "Failed to close fluid HDF file\n");
+            fprintf(stderr, "Failed to close HDF file\n");
             exit(-1);
         }
     }

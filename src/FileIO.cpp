@@ -786,7 +786,7 @@ void RestartFile::read_restart_zone(
     lim.index.second = lim.index.first + length;
 
     pn.resize(pn.size() + length);
-    copy_omp(temp_particles.begin(), temp_particles.end(), pn.begin());
+    copy_omp(temp_particles.begin(), temp_particles.end(), pn.begin() + lim.index.first);
 }
 
 DataFile::DataFile(file_extension const& _file_ext, SIM const& svar, std::string const& _data_type)

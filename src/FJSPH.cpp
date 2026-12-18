@@ -169,29 +169,10 @@ int main(int argc, char* argv[])
     if (!svar.io.restart)
     {
         file_writers.Write_Timestep(svar, limits, pnp1);
-        ///*** Perform an iteration to populate the vectors *****/
-        integrator.integrate_no_update(SPH_TREE, CELL_TREE, svar, cells, limits, outlist, pn, pnp1);
     }
-    else
-    {
-        size_t const start = svar.bound_points;
-        size_t end = svar.total_points;
-        real npd = 1.0;
-        dSPH_PreStep(limits, end, pnp1, outlist, npd);
 
-        if (svar.Asource == meshInfl)
-        {
-            // cout << "Finding cells" << endl;
-            FindCell(svar, CELL_TREE, cells, pn, pnp1);
-        }
-
-        Detect_Surface(svar, start, end, outlist, cells, pn);
-
-// Apply_XSPH(svar.fluid,start,end,outlist,dp,pnp1);
-#ifdef ALE
-        particle_shift(svar, start, end, outlist, pn);
-#endif
-    }
+    ///*** Perform an iteration to populate the vectors *****/
+    integrator.integrate_no_update(SPH_TREE, CELL_TREE, svar, cells, limits, outlist, pn, pnp1);
 
     if (svar.ipt.using_ipt)
     {
