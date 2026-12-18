@@ -100,7 +100,7 @@ void FileReadWriter::close_file()
     case h5:
     case h5part:
     {
-        HDF5::Close_Handle(h5_file_handle);
+        HDF5::Close_File(h5_file_handle);
         break;
     }
     case szplt:

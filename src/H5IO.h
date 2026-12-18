@@ -11,6 +11,7 @@ namespace HDF5
     hid_t Open_File(std::string const& filename, ReadOrWrite const& read_write = writing);
     hid_t Open_Zone(hid_t const& file_handle, string const& zone_header);
     hid_t Create_Zone(hid_t const& file_handle, string const& zone_header);
+    void Close_File(hid_t handle);
     void Close_Handle(hid_t handle);
 
     void Write_Attribute(hid_t const& fout, std::string const& attr_name, size_t const& attr_data);
